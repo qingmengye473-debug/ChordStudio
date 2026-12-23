@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.chordstudio.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.chordstudio.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '0.2.0'
+    }
+}
