@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080709"><title>Chord Studio</title>
+<style>
+:root{--bg:#09080b;--panel:#151217;--line:#302832;--muted:#9c929e;--pink:#f49ab6;--gold:#f3d66c;--cyan:#83d8d1;--purple:#b9a2ff;--green:#9fce8b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#261722 0%,var(--bg) 55%);color:#f7eff5;font:14px system-ui,-apple-system,"Noto Sans SC",sans-serif;padding:16px 14px 34px}.app{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}.brand{font-weight:800;letter-spacing:2px;color:#f5dce8;font-size:14px}.hero{text-align:center;padding:24px 0 18px}.chordName{font-size:clamp(52px,14vw,86px);font-weight:300;letter-spacing:-3px;color:var(--pink);line-height:1.1}.meta{color:#c5b7c2;margin-top:8px;font-size:15px}.panel{background:linear-gradient(145deg,#1b161e,#100e13);border:1px solid #332a36;border-radius:17px;padding:14px;margin:12px 0;box-shadow:0 12px 34px #0005}.sectionTitle{font-size:12px;color:#c9b9c7;letter-spacing:1px;margin-bottom:11px}.chips{display:flex;gap:8px;overflow:auto;padding:2px 0 5px;scrollbar-width:thin}.glideFlow{overflow-x:auto;margin-top:10px;padding:8px 0 2px}.glideFlow svg{display:block;height:92px;max-width:none}.glideCaption{font-size:10px;color:#a99aa8;margin-top:3px}.chip{white-space:nowrap;border:1px solid #403440;background:#17131a;color:#d9cbd6;border-radius:11px;padding:10px 13px;font-size:13px}.chip.active{border:1px solid var(--pink);color:#ffe4ee;box-shadow:0 0 0 1px #f49ab655 inset;background:#35212d}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{background:#0e0c11;border:1px solid #332a36;border-radius:12px;padding:10px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.field select,.field input{width:100%;background:#17131a;color:#fff;border:1px solid #403440;border-radius:8px;padding:9px;font-size:14px;outline:none}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{border:1px solid #493847;background:#211923;color:#f8eaf2;border-radius:10px;padding:10px 13px;font-weight:600}.btn.primary{background:#e995b2;color:#21121a;border-color:#e995b2}.btn.small{padding:7px 10px;font-size:12px}.btn:active,.chip:active{transform:scale(.98)}.timeline{position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(90deg,#0c0b10,#141018);min-height:280px;padding:16px 10px 12px}.lane{height:43px;position:relative;border-bottom:1px solid #29222d}.lane:last-child{border:0}.note{position:absolute;left:7%;top:14px;height:14px;width:67%;border-radius:20px;box-shadow:0 0 12px currentColor;opacity:.95}.note:after{content:'';position:absolute;right:-7px;top:-4px;width:21px;height:21px;border-radius:50%;background:currentColor;box-shadow:0 0 13px currentColor}.noteLabel{position:absolute;left:78%;top:8px;font-size:12px;color:#e9dfe8}.playhead{position:absolute;top:0;bottom:0;left:52%;width:1px;background:#fff9;box-shadow:0 0 7px #fff8;pointer-events:none}.timeline.playing .playhead{animation:move 2s linear infinite}@keyframes move{from{left:4%}to{left:96%}}.hint{color:#817783;font-size:11px;margin-top:8px}.noteList{display:flex;gap:7px;flex-wrap:wrap}.noteTag{border-radius:9px;padding:8px 10px;background:#241c27;border:1px solid #413342;color:#f4dce9}.noteTag button{border:0;background:none;color:#d88da8;margin-left:7px;font-size:15px}.range{width:100%;accent-color:#ed9ab7}.footer{color:#716875;text-align:center;font-size:11px;padding:20px 0}.muted{color:var(--muted)}@media(min-width:600px){body{padding:24px}.controls{grid-template-columns:repeat(4,1fr)}.timeline{min-height:330px}.lane{height:49px}}
+
+/* v0.3 multi-track editor */
+.trackTools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.trackTools select{background:#17131a;color:#fff;border:1px solid #403440;border-radius:9px;padding:9px}.trackCard{border:1px solid #382d3b;background:#100e13;border-radius:12px;padding:10px;margin:10px 0}.trackHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.trackName{font-weight:700;color:#f2dce8}.trackCanvas{position:relative;min-height:132px;overflow-x:auto;overflow-y:hidden;background:repeating-linear-gradient(90deg,#17131a 0,#17131a 39px,#211a25 40px);border-radius:9px;touch-action:pan-y}.trackGrid{position:relative;height:132px;min-width:100%;background:repeating-linear-gradient(90deg,transparent 0,transparent 159px,#ffffff12 160px)}.trackNote{position:absolute;height:23px;border-radius:8px;min-width:20px;display:flex;align-items:center;padding:0 8px;font-size:10px;font-weight:800;box-shadow:0 0 10px currentColor;touch-action:none;user-select:none}.trackNote .resize{position:absolute;right:0;top:0;width:12px;height:100%;background:#0003;border-radius:0 8px 8px 0;touch-action:none}.trackNote.selected{outline:2px solid #fff;outline-offset:2px}.trackSettings{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;color:#a99aa8;font-size:11px}.trackSettings input[type=range]{width:95px;accent-color:#ed9ab7}.trackSettings button{padding:5px 8px}.trackFoot{display:flex;justify-content:space-between;color:#918391;font-size:10px;margin-top:6px}
+
+/* v0.5 editing tools */
+#noteSettings{padding:8px 10px;border:1px solid #382d3b;border-radius:10px;background:#100e13}#noteSettings input{accent-color:#ed9ab7;vertical-align:middle}#selectedNoteLabel{color:#b9a9b7}.trackNote{cursor:grab}.trackNote:active{cursor:grabbing}.trackTools select{max-width:180px}
+
+/* v0.6 per-note glide editor */
+#noteSettings select{background:#17131a;color:#fff;border:1px solid #403440;border-radius:8px;padding:6px}#glideCurvePreview{width:100%;height:58px;background:#0b090e;border:1px solid #302832;border-radius:9px;margin-top:8px} .curveLegend{font-size:10px;color:#8f8290;display:flex;justify-content:space-between;margin-top:3px}
+
+/* v0.7 keyboard and timeline zoom */
+.keyboardToolbar{display:flex;align-items:center;justify-content:space-between;margin:8px 0;color:#d9c9d5}
+.keyboardScroll{overflow-x:auto;padding:8px 0 12px;touch-action:pan-x}
+.pianoKeys{display:flex;position:relative;height:126px;min-width:max-content;padding-top:0}
+.pianoKey{position:relative;width:31px;height:120px;border:1px solid #b9adb8;border-radius:0 0 5px 5px;background:linear-gradient(#fff,#ddd);color:#332b35;flex:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;font-size:9px}
+.pianoKey.black{height:76px;width:21px;margin-left:-11px;margin-right:-10px;z-index:2;background:linear-gradient(#514653,#17131a);border:1px solid #08070a;color:#fff;border-radius:0 0 4px 4px}
+.pianoKey.active{background:#ef9bb8;color:#27151e}
+.pianoKey.black.active{background:#c66c91}
+.timelineZoom{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.timelineZoom input{accent-color:#ed9ab7;width:120px}
+</style></head><body><main class="app"><div class="top"><span>♫ MUSIC COMPOSER</span><span class="brand">CHORD STUDIO · BETA</span><span>● OFFLINE</span></div>
+<div class="hero"><div class="chordName" id="heroChord">Cmaj7</div><div class="meta"><span id="bpmMeta">90 BPM</span>　·　bar <span id="barMeta">1</span> of <span id="barsMeta">8</span></div></div>
+<section class="panel"><div class="sectionTitle">和弦进程 · CHORD PROGRESSION</div><div class="chips" id="progression"></div><div class="glideFlow" id="glideFlow"></div><div class="glideCaption">音高连接线：相邻和弦之间的音符会沿曲线滑向下一组音高</div><div class="row" style="margin-top:9px"><button class="btn small" id="addChord">＋ 添加当前和弦</button><button class="btn small" id="clearProgression">清空进程</button></div></section>
+<section class="panel"><div class="sectionTitle">和弦构建器 · CHORD BUILDER</div><div class="controls"><div class="field"><label>根音</label><select id="root"><option>C</option><option>C#</option><option>D</option><option>D#</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>G#</option><option>A</option><option>A#</option><option>B</option></select></div><div class="field"><label>和弦类型</label><select id="type"><option value="maj7">Maj7</option><option value="maj">Major</option><option value="m">Minor</option><option value="m7">m7</option><option value="7">7</option><option value="m6">m6</option><option value="6">6</option><option value="sus2">sus2</option><option value="sus4">sus4</option><option value="dim">dim</option><option value="aug">aug</option><option value="add9">add9</option><option value="9">9</option><option value="custom">自定义</option></select></div><div class="field"><label>八度</label><select id="octave"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div><div class="field"><label>乐器音色</label><select id="instrument"><option value="piano">钢琴</option><option value="guitar">原声吉他</option><option value="epiano">电钢琴</option><option value="bass">贝斯</option><option value="strings">弦乐</option><option value="synth">合成器</option></select></div></div>
+<div class="sectionTitle" style="margin-top:13px">当前和弦音符（可添加、删除）</div><div class="noteList" id="noteList"></div><div class="row" style="margin-top:11px"><select id="addPitch" style="background:#17131a;color:#fff;border:1px solid #403440;border-radius:9px;padding:9px"><option>C</option><option>C#</option><option>D</option><option>D#</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>G#</option><option>A</option><option>A#</option><option>B</option></select><select id="addOct" style="background:#17131a;color:#fff;border:1px solid #403440;border-radius:9px;padding:9px"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select><button class="btn small" id="addNote">＋ 添加音符</button><button class="btn small" id="saveCustom">保存自定义和弦</button></div></section>
+<section class="panel"><div class="sectionTitle">节奏与音符时值 · TEMPO & DURATION</div><div class="controls"><div class="field"><label>BPM（40–240）</label><input id="bpm" type="number" min="40" max="240" value="90"></div><div class="field"><label>默认音符时值</label><select id="duration"><option value="4">全音符</option><option value="2">二分音符</option><option value="1">四分音符</option><option value="0.5" selected>八分音符</option><option value="0.25">十六分音符</option></select></div><div class="field"><label>小节数量</label><input id="bars" type="number" min="1" max="64" value="8"></div><div class="field"><label>播放模式</label><select id="mode"><option value="loop">循环播放</option><option value="once">播放一次</option></select></div></div><div class="row" style="margin-top:13px;justify-content:space-between"><label><input id="glideEnabled" type="checkbox" checked style="accent-color:#ed9ab7"> 和弦间音高滑动</label><span class="muted">滑动时长</span><b id="glideLabel">0.45 秒</b></div><input class="range" id="glideDuration" type="range" min="0.08" max="1.5" step="0.01" value="0.45"><div class="row" style="margin-top:10px"><label><input id="metronomeEnabled" type="checkbox" style="accent-color:#ed9ab7"> 节拍器</label><span class="muted">每小节 4 拍</span></div><div class="sectionTitle" style="margin-top:13px">音符长度微调</div><input class="range" id="length" type="range" min="0.1" max="4" step="0.05" value="0.5"><div class="row" style="justify-content:space-between"><span class="muted">短音</span><b id="lengthLabel">0.50 拍</b><span class="muted">长音</span></div></section>
+<section class="panel"><div class="sectionTitle">音符轨道 · NOTE FLOW</div><div class="timeline" id="timeline"><div class="playhead"></div><div id="lanes"></div></div><div class="hint">彩色横线代表当前和弦的各个音高；播放时指示线移动。点击播放试听。</div><div class="row" style="margin-top:13px"><button class="btn primary" id="play">▶ 播放</button><button class="btn" id="stop">■ 停止</button><button class="btn" id="preview">试听当前和弦</button></div></section>
+
+<section class="panel" id="pianoKeyboardPanel">
+ <div class="sectionTitle">钢琴键盘 · PIANO KEYBOARD</div>
+ <div class="hint">先选择轨道中的音符，再点击键盘上的琴键修改音高；也可以点击琴键试听。</div>
+ <div class="keyboardToolbar">
+  <button class="btn small" id="octaveDown">－ 八度</button><b id="keyboardRange">C3 – B4</b><button class="btn small" id="octaveUp">＋ 八度</button>
+ </div>
+ <div class="keyboardScroll"><div class="pianoKeys" id="pianoKeys"></div></div>
+ <div class="hint" id="keyboardSelected">尚未选择音符</div>
+</section>
+<section class="panel" id="multiTrackPanel"><div class="sectionTitle">多轨音符编排 · MULTI-INSTRUMENT TRACKS</div><div class="hint">每条轨道可使用不同乐器。拖动音符改变起点和音高；拖动音符右侧手柄改变时长。</div><div class="trackTools"><select id="newTrackInstrument"><option value="piano">钢琴轨</option><option value="guitar">原声吉他轨</option><option value="epiano">电钢琴轨</option><option value="bass">贝斯轨</option><option value="strings">弦乐轨</option><option value="synth">合成器轨</option><option value="drums">鼓组轨</option></select><button class="btn small" id="addTrackBtn">＋ 添加乐器轨</button><button class="btn small" id="addTrackNoteBtn">＋ 在选中轨添加音符</button></div><div class="trackTools" id="editTools"><select id="snapGrid" aria-label="吸附网格"><option value="0">自由移动</option><option value="1">四分音符吸附</option><option value="0.5" selected>八分音符吸附</option><option value="0.25">十六分音符吸附</option></select><button class="btn small" id="duplicateNoteBtn">复制选中音符</button><button class="btn small" id="deleteNoteBtn">删除选中音符</button><button class="btn small" id="quantizeBtn">量化全部音符</button></div><div class="trackSettings" id="noteSettings"><label>选中音符力度 <input id="noteVelocity" type="range" min="1" max="127" value="90"></label><b id="velocityValue">90</b><span id="selectedNoteLabel">尚未选择音符</span><label>滑音曲线 <select id="noteGlideCurve"><option value="smooth">平滑</option><option value="linear">线性</option><option value="easeIn">渐入</option><option value="easeOut">渐出</option><option value="easeInOut">渐入渐出</option></select></label><label>滑音比例 <input id="noteGlideAmount" type="range" min="10" max="100" value="65"></label><b id="glideAmountValue">65%</b></div><svg id="glideCurvePreview" viewBox="0 0 300 58" preserveAspectRatio="none" aria-label="滑音曲线预览"><path id="glideCurvePath" d="M8 48 Q150 48 292 8" stroke="#f39ab7" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="8" cy="48" r="3" fill="#f39ab7"/><circle cx="292" cy="8" r="3" fill="#f39ab7"/></svg><div class="curveLegend"><span>原音高</span><span>时间 →</span><span>目标音高</span></div><div id="trackList"></div><div class="trackFoot"><span>← 小节起点</span><span>横向：时间 · 纵向：音高</span><span>小节 →</span></div></section><section class="panel"><div class="sectionTitle">工程与导出 · PROJECT</div><div class="row"><button class="btn" id="saveProject">保存工程</button><button class="btn" id="loadProject">导入工程</button><button class="btn" id="exportMidi">导出 MIDI</button><button class="btn" id="exportJson">导出工程 JSON</button><input id="fileInput" type="file" accept="application/json,.json" hidden></div><div class="hint">工程保存在本机浏览器存储中；MIDI 可导入支持 MIDI 的编曲软件。</div></section><div class="footer">Chord Studio · 离线编曲原型 v1.0 · 音色为合成试听音源</div></main>
+<script>
+const $=id=>document.getElementById(id);const semis=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];const intervals={maj:[0,4,7],m:[0,3,7],maj7:[0,4,7,11],m7:[0,3,7,10],'7':[0,4,7,10],m6:[0,3,7,9],'6':[0,4,7,9],sus2:[0,2,7],sus4:[0,5,7],dim:[0,3,6],aug:[0,4,8],add9:[0,4,7,14],'9':[0,4,7,10,14]};let notes=[],progression=[],playing=false,timer=null,customs={};const colors=['#f39ab7','#f3d66c','#88d8d2','#b9a2ff','#a4d18c','#f4ae72','#85b9ef'];
+function midi(n,o){return (o+1)*12+semis.indexOf(n)}function pitchName(m){return semis[m%12]+Math.floor(m/12-1)}function chordName(){return $('root').value+($('type').value==='maj'?'':$('type').value==='m'?'m':$('type').value)}function build(){let r=$('root').value,oct=+$('octave').value,t=$('type').value;notes=(intervals[t]||[0,3,7]).map(x=>midi(r,oct)+x);render()}
+function render(){ $('heroChord').textContent=chordName();$('bpmMeta').textContent=$('bpm').value+' BPM';$('barsMeta').textContent=$('bars').value;$('noteList').innerHTML=notes.map((n,i)=>`<span class="noteTag">${pitchName(n)}<button data-del="${i}">×</button></span>`).join('');$('lanes').innerHTML=notes.map((n,i)=>`<div class="lane"><div class="note" style="color:${colors[i%colors.length]};background:${colors[i%colors.length]};width:${Math.max(16,Math.min(78,+$('length').value*19))}%"></div><span class="noteLabel">${pitchName(n)}</span></div>`).join('');$('lengthLabel').textContent=(+$('length').value).toFixed(2)+' 拍';$('progression').innerHTML=progression.map((c,i)=>`<button class="chip ${i===0?'active':''}" data-chord="${i}">${c.name}</button>`).join('')||'<span class="muted">尚未添加和弦</span>';renderGlide();$('glideLabel').textContent=(+$('glideDuration').value).toFixed(2)+' 秒'}
+function renderGlide(){let el=$('glideFlow');if(progression.length<2){el.innerHTML='';return}let step=100,w=progression.length*step+20,h=88,paths='';for(let i=0;i<progression.length-1;i++){let a=[...progression[i].notes].sort((x,y)=>x-y),b=[...progression[i+1].notes].sort((x,y)=>x-y);let count=Math.max(a.length,b.length);for(let j=0;j<count;j++){let from=a[Math.min(j,a.length-1)],to=b[Math.min(j,b.length-1)],y1=15+j*13,y2=15+j*13+(Math.max(-3,Math.min(3,(to-from)/2))*5);paths+=`<path d="M ${i*step+18} ${y1} C ${i*step+55} ${y1}, ${(i+1)*step-35} ${y2}, ${(i+1)*step+18} ${y2}" stroke="${colors[j%colors.length]}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>`}}let nodes=progression.map((c,i)=>`<rect x="${i*step+5}" y="2" width="26" height="78" rx="8" fill="#302432" stroke="#60485a"/><text x="${i*step+18}" y="85" fill="#e8d9e4" font-size="10" text-anchor="middle">${c.name}</text>`).join('');el.innerHTML=`<svg width="${w}" viewBox="0 0 ${w} ${h}" aria-label="和弦音高滑动连接图">${paths}${nodes}</svg>`}
+function current(){return {name:chordName(),notes:[...notes],instrument:$('instrument').value,duration:+$('length').value}}function add(){progression.push(current());render()}function freq(m){return 440*Math.pow(2,(m-69)/12)}
+let ctx;function audio(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
+function voice(m,start,dur,inst){let c=audio(),f=freq(m),g=c.createGain(),o=c.createOscillator();let wave=inst==='strings'?'sawtooth':inst==='synth'?'square':'triangle';o.type=wave;o.frequency.value=f;let now=Math.max(c.currentTime,start);g.gain.setValueAtTime(0.0001,now);let peak=inst==='guitar'?.12:inst==='bass'?.2:.14;g.gain.exponentialRampToValueAtTime(peak,now+(inst==='strings'?.12:.012));g.gain.exponentialRampToValueAtTime(.0001,now+dur);o.connect(g);g.connect(c.destination);o.start(now);o.stop(now+dur+.03);if(inst==='piano'||inst==='guitar'||inst==='epiano'){let o2=c.createOscillator(),g2=c.createGain();o2.type=inst==='epiano'?'sine':'sine';o2.frequency.value=f*(inst==='guitar'?2:2.01);g2.gain.setValueAtTime(.0001,now);g2.gain.exponentialRampToValueAtTime(peak*.25,now+.01);g2.gain.exponentialRampToValueAtTime(.0001,now+dur*.55);o2.connect(g2);g2.connect(c.destination);o2.start(now);o2.stop(now+dur*.6)}}
+function voiceSlide(from,to,start,dur,inst,slide,curve='smooth'){let c=audio(),o=c.createOscillator(),g=c.createGain(),now=Math.max(c.currentTime,start),f1=freq(from),f2=freq(to),span=Math.max(.02,Math.min(slide,dur*.95)),peak=inst==='bass'?.18:.13;o.type=inst==='strings'?'sawtooth':inst==='synth'?'square':'triangle';o.frequency.setValueAtTime(f1,now);let vals=[];for(let i=0;i<=48;i++){let x=i/48,y=x;if(curve==='easeIn')y=x*x;else if(curve==='easeOut')y=1-(1-x)*(1-x);else if(curve==='easeInOut')y=x*x*(3-2*x);else if(curve==='smooth')y=x*x*(3-2*x);vals.push(f1*Math.pow(f2/f1,y))}o.frequency.setValueCurveAtTime(new Float32Array(vals),now,span);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(peak,now+.025);g.gain.setValueAtTime(peak,now+span);g.gain.exponentialRampToValueAtTime(.0001,now+dur);o.connect(g);g.connect(c.destination);o.start(now);o.stop(now+dur+.03)}
+function playChord(ch,at,previous){let beat=60/(+$('bpm').value||90),d=beat*4*.96,inst=ch.instrument||$('instrument').value;if(previous&&$('glideEnabled').checked){let a=[...previous.notes].sort((x,y)=>x-y),b=[...ch.notes].sort((x,y)=>x-y),slide=+$('glideDuration').value; b.forEach((n,i)=>voiceSlide(a.length?a[Math.min(i,a.length-1)]:n,n,at,d,inst,slide))}else ch.notes.forEach(n=>voice(n,at,d,inst))}
+function preview(){playChord(current(),audio().currentTime+.04)}function stop(){playing=false;clearInterval(timer);timer=null;$('timeline').classList.remove('playing');$('play').textContent='▶ 播放'}
+function play(){if(playing){stop();return}if(!progression.length)add();playing=true;$('timeline').classList.add('playing');$('play').textContent='Ⅱ 暂停';let beat=60/(+$('bpm').value||90),bar=beat*4,idx=0,at=audio().currentTime+.08;function tick(){if(!playing)return;let ch=progression[idx%progression.length],prev=idx>0?progression[(idx-1)%progression.length]:null;playChord(ch,at,prev);$('heroChord').textContent=ch.name;$('barMeta').textContent=Math.floor(idx/4)+1;at+=bar;idx++;if($('mode').value==='once'&&idx>=Math.max(1,+$('bars').value)){stop()}}tick();timer=setInterval(tick,bar*1000)}
+function save(){localStorage.setItem('chordStudio',JSON.stringify({notes,progression,bpm:$('bpm').value,bars:$('bars').value,instrument:$('instrument').value}));alert('工程已保存在本机。')}function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportJson(){download('ChordStudio-project.json',JSON.stringify({notes,progression,bpm:$('bpm').value,bars:$('bars').value,instrument:$('instrument').value},null,2),'application/json')}
+function vlq(v){let b=[v&127];while((v>>=7)){b.unshift((v&127)|128)}return b}function midiExport(){let bpm=+$('bpm').value||90,events=[],tick=0,ppq=480;progression.forEach(ch=>{ch.notes.forEach(n=>{events.push({t:tick,on:true,n});events.push({t:tick+Math.round(ch.duration*ppq),on:false,n})});tick+=ppq*4});events.sort((a,b)=>a.t-b.t||Number(a.on)-Number(b.on));let bytes=[0,255,81,3,...(()=>{let x=Math.round(60000000/bpm);return [(x>>16)&255,(x>>8)&255,x&255]})()],last=0;events.forEach(e=>{bytes.push(...vlq(e.t-last),0x90+(e.on?0:0),e.n,e.on?90:0);last=e.t});bytes.push(0,255,47,0);let header=[77,84,104,100,0,0,0,6,0,0,0,1,1,224],track=[77,84,114,107,(bytes.length>>>24)&255,(bytes.length>>>16)&255,(bytes.length>>>8)&255,bytes.length&255,...bytes];download('ChordStudio.mid',new Uint8Array([...header,...track]),'audio/midi')}
+$('root').onchange=build;$('type').onchange=()=>{if($('type').value==='custom')return;build()};$('octave').onchange=build;$('instrument').onchange=render;$('bpm').oninput=render;$('bars').oninput=render;$('length').oninput=render;$('glideDuration').oninput=render;$('glideEnabled').onchange=render;$('duration').onchange=()=>{$('length').value=$('duration').value;render()};$('addChord').onclick=add;$('clearProgression').onclick=()=>{progression=[];render()};$('addNote').onclick=()=>{notes.push(midi($('addPitch').value,+$('addOct').value));render()};$('noteList').onclick=e=>{let i=e.target.dataset.del;if(i!==undefined){notes.splice(+i,1);render()}};$('saveCustom').onclick=()=>{let name=prompt('给这个自定义和弦命名：',chordName()+' custom');if(name){customs[name]=[...notes];let o=document.createElement('option');o.value='custom:'+name;o.textContent=name;$('type').append(o);alert('已保存自定义和弦：'+name)}};$('play').onclick=play;$('stop').onclick=stop;$('preview').onclick=preview;$('saveProject').onclick=save;$('loadProject').onclick=()=>{let x=JSON.parse(localStorage.getItem('chordStudio')||'null');if(x){notes=x.notes;progression=x.progression;$('bpm').value=x.bpm;$('bars').value=x.bars;$('instrument').value=x.instrument;render()}else alert('还没有保存的工程。')};$('exportJson').onclick=exportJson;$('exportMidi').onclick=midiExport;$('progression').onclick=e=>{let i=e.target.dataset.chord;if(i!==undefined){let c=progression[+i];notes=[...c.notes];$('instrument').value=c.instrument;$('heroChord').textContent=c.name;render()}};$('fileInput').onchange=async e=>{let f=e.target.files[0];if(f){let x=JSON.parse(await f.text());notes=x.notes||[];progression=x.progression||[];if(x.tracks)tracks=x.tracks;$('bpm').value=x.bpm||90;$('bars').value=x.bars||8;render()}};$('loadProject').ondblclick=()=>$('fileInput').click();build();
+// ===== v0.3 multi-track note editor =====
+let tracks=[{id:1,name:'钢琴',instrument:'piano',notes:[{id:11,pitch:60,start:0,duration:2},{id:12,pitch:64,start:2,duration:1},{id:13,pitch:67,start:3,duration:1}]},{id:2,name:'贝斯',instrument:'bass',notes:[{id:21,pitch:36,start:0,duration:2},{id:22,pitch:43,start:2,duration:2}]}],selectedTrack=1,selectedNote=null,dragState=null,nextTrackId=3,nextNoteId=30;
+const trackColors={piano:'#f39ab7',guitar:'#f3d66c',epiano:'#88d8d2',bass:'#b9a2ff',strings:'#a4d18c',synth:'#f4ae72',drums:'#f08b68'},trackNames={piano:'钢琴',guitar:'原声吉他',epiano:'电钢琴',bass:'贝斯',strings:'弦乐',synth:'合成器',drums:'鼓组'};
+function trackRender(){const root=$('trackList');if(!root)return;root.innerHTML=tracks.map(t=>{const width=Math.max(640,Math.ceil((Math.max(8,...t.notes.map(n=>n.start+n.duration))+1)/4)*640);const ns=t.notes.map(n=>{const left=n.start*40,top=84-(n.pitch-36)*2.2,w=Math.max(22,n.duration*40),color=trackColors[t.instrument]||'#f39ab7';return `<div class="trackNote ${selectedNote===n.id?'selected':''}" data-track="${t.id}" data-note="${n.id}" title="音高 ${pitchName(n.pitch)} · 力度 ${n.velocity??90}" style="left:${left}px;top:${Math.max(2,Math.min(106,top))}px;width:${w}px;background:${color};color:${color}"><span style="color:#21121a;pointer-events:none">${pitchName(n.pitch)}</span><i class="resize" data-resize="${n.id}"></i></div>`}).join('');return `<div class="trackCard"><div class="trackHead"><span class="trackName">${t.name} · ${t.notes.length} 音符</span><span><button class="btn small" data-addnote="${t.id}">＋音符</button> <button class="btn small" data-deltrack="${t.id}">删除轨</button></span></div><div class="trackSettings"><label>音量 <input type="range" min="0" max="1" step="0.01" value="${t.volume??0.8}" data-volume="${t.id}"></label><button class="btn small" data-mute="${t.id}">${t.muted?'取消静音':'静音'}</button><button class="btn small" data-solo="${t.id}">${t.solo?'独奏中':'独奏'}</button></div><div class="trackCanvas"><div class="trackGrid" data-grid="${t.id}" style="width:${width}px">${ns||'<div class="trackEmpty">点击“＋音符”添加音符</div>'}</div></div></div>`}).join('')}
+function addTrack(){const inst=$('newTrackInstrument').value,t={id:nextTrackId++,name:trackNames[inst],instrument:inst,volume:.8,muted:false,solo:false,notes:[]};tracks.push(t);selectedTrack=t.id;trackRender()}
+function addTrackNote(id=selectedTrack){const t=tracks.find(x=>x.id===id);if(!t)return;const pitch=notes[0]??60;t.notes.push({id:nextNoteId++,pitch,start:t.notes.length?Math.max(...t.notes.map(n=>n.start+n.duration)):0,duration:1});selectedTrack=id;selectedNote=t.notes[t.notes.length-1].id;trackRender()}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.trackNote');if(!el)return;const t=tracks.find(x=>x.id===+el.dataset.track),n=t?.notes.find(x=>x.id===+el.dataset.note);if(!n)return;selectedTrack=t.id;selectedNote=n.id;dragState={tid:t.id,nid:n.id,x:e.clientX,y:e.clientY,start:n.start,pitch:n.pitch,duration:n.duration,resizing:!!e.target.closest('.resize')};e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!dragState)return;const t=tracks.find(x=>x.id===dragState.tid),n=t?.notes.find(x=>x.id===dragState.nid);if(!n)return;const dx=(e.clientX-dragState.x)/(40*(typeof timelineZoom==='undefined'?1:timelineZoom)),dy=Math.round((dragState.y-e.clientY)/22);if(dragState.resizing)n.duration=Math.max(.125,Math.round((dragState.duration+dx)*8)/8);else{n.start=Math.max(0,Math.round((dragState.start+dx)*4)/4);n.pitch=Math.max(24,Math.min(108,dragState.pitch+dy))}trackRender()});document.addEventListener('pointerup',()=>dragState=null);
+$('addTrackBtn')?.addEventListener('click',addTrack);$('addTrackNoteBtn')?.addEventListener('click',()=>addTrackNote());$('trackList')?.addEventListener('click',e=>{const a=e.target.dataset.addnote,d=e.target.dataset.deltrack;if(a){addTrackNote(+a);return}if(d){tracks=tracks.filter(t=>t.id!==+d);if(selectedTrack===+d)selectedTrack=tracks[0]?.id;trackRender()}});
+function playTracks(){const c=audio(),beat=60/(+$('bpm').value||90);tracks.forEach(t=>t.notes.forEach((n,i)=>{const at=c.currentTime+.06+n.start*beat,dur=n.duration*beat,next=t.notes.slice().sort((a,b)=>a.start-b.start).find(x=>x.start>=n.start+n.duration-.001);if($('glideEnabled').checked&&next&&Math.abs(n.start+n.duration-next.start)<.02)voiceSlide(n.pitch,next.pitch,at,dur,t.instrument,+$('glideDuration').value);else voice(n.pitch,at,dur,t.instrument)}))}
+play=function(){if(playing){stop();return}if(!tracks.some(t=>t.notes.length))addTrackNote();playing=true;$('play').textContent='Ⅱ 播放中';playTracks();const maxBeat=Math.max(4,...tracks.flatMap(t=>t.notes.map(n=>n.start+n.duration))),total=maxBeat*60/(+$('bpm').value||90);timer=setTimeout(()=>{playing=false;$('play').textContent='▶ 播放';timer=null},total*1000)};
+stop=function(){playing=false;clearTimeout(timer);clearInterval(timer);timer=null;$('play').textContent='▶ 播放'};$('play').onclick=play;$('stop').onclick=stop;
+save=function(){localStorage.setItem('chordStudio',JSON.stringify({notes,progression,tracks,bpm:$('bpm').value,bars:$('bars').value,instrument:$('instrument').value}));alert('工程（含多轨音符）已保存在本机。')};
+exportJson=function(){download('ChordStudio-project.json',JSON.stringify({notes,progression,tracks,bpm:$('bpm').value,bars:$('bars').value,instrument:$('instrument').value},null,2),'application/json')};
+$('loadProject').onclick=()=>{const x=JSON.parse(localStorage.getItem('chordStudio')||'null');if(x){notes=x.notes||[];progression=x.progression||[];if(x.tracks)tracks=x.tracks;$('bpm').value=x.bpm||90;$('bars').value=x.bars||8;$('instrument').value=x.instrument||'piano';render();trackRender()}else alert('还没有保存的工程。')};
+// ===== v0.4 mixer, drum kit, metronome and multi-track MIDI =====
+function drumHit(kind,at,vol=0.8){
+ const c=audio(),g=c.createGain(),o=c.createOscillator();g.gain.setValueAtTime(Math.max(.0001,vol*.24),at);g.gain.exponentialRampToValueAtTime(.0001,at+(kind==='kick'?.22:.09));
+ if(kind==='kick'){o.type='sine';o.frequency.setValueAtTime(130,at);o.frequency.exponentialRampToValueAtTime(42,at+.16)}
+ else {o.type='triangle';o.frequency.value=kind==='snare'?190:kind==='tom'?110:kind==='clap'?900:kind==='ride'?6200:8500}
+ o.connect(g);g.connect(c.destination);o.start(at);o.stop(at+(kind==='kick'?.24:.1));
+ if(kind!=='kick'){let len=Math.floor(c.sampleRate*(kind==='ride'?.24:.07)),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);let s=c.createBufferSource(),ng=c.createGain();s.buffer=buf;ng.gain.setValueAtTime(vol*(kind==='hat'?.12:.2),at);ng.gain.exponentialRampToValueAtTime(.0001,at+len/c.sampleRate);s.connect(ng);ng.connect(c.destination);s.start(at)}
+}
+function playDrumNote(n,at,vol){let k=['kick','snare','hat','tom','clap','ride'][Math.max(0,Math.min(5,n.pitch-35))]||'kick';drumHit(k,at,vol)}
+function trackIsAudible(t){return !t.muted&&(!tracks.some(x=>x.solo)||t.solo)}
+function playTracks(){
+ const c=audio(),beat=60/(+$('bpm').value||90),start=c.currentTime+.08;
+ tracks.forEach(t=>{if(!trackIsAudible(t))return;let ordered=[...t.notes].sort((a,b)=>a.start-b.start);ordered.forEach((n,i)=>{const at=start+n.start*beat,dur=n.duration*beat,next=ordered[i+1],vol=t.volume??.8;if(t.instrument==='drums'){playDrumNote(n,at,vol);return}if($('glideEnabled').checked&&next&&Math.abs(n.start+n.duration-next.start)<.02)voiceSlide(n.pitch,next.pitch,at,dur,t.instrument,+$('glideDuration').value*(n.glideAmount??.65)/.65,n.glideCurve||'smooth');else voice(n.pitch,at,dur,t.instrument,vol)})});
+ if($('metronomeEnabled')?.checked){let end=Math.max(4,...tracks.flatMap(t=>t.notes.map(n=>n.start+n.duration)));for(let b=0;b<end;b++){let at=start+b*beat,accent=b%4===0;let osc=c.createOscillator(),g=c.createGain();osc.type='square';osc.frequency.value=accent?1400:950;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(accent?.11:.065,at+.003);g.gain.exponentialRampToValueAtTime(.0001,at+.035);osc.connect(g);g.connect(c.destination);osc.start(at);osc.stop(at+.04)}}
+}
+play=function(){if(playing){stop();return}if(!tracks.some(t=>t.notes.length))addTrackNote();playing=true;$('play').textContent='Ⅱ 播放中';playTracks();const maxBeat=Math.max(4,...tracks.flatMap(t=>t.notes.map(n=>n.start+n.duration))),total=maxBeat*60/(+$('bpm').value||90);timer=setTimeout(()=>{playing=false;$('play').textContent='▶ 播放';timer=null},total*1000)};
+stop=function(){playing=false;clearTimeout(timer);clearInterval(timer);timer=null;$('play').textContent='▶ 播放'};$('play').onclick=play;$('stop').onclick=stop;
+$('trackList').addEventListener('input',e=>{let id=+(e.target.dataset.volume||0);if(id){let t=tracks.find(x=>x.id===id);if(t)t.volume=+e.target.value}});
+$('trackList').addEventListener('click',e=>{let m=+(e.target.dataset.mute||0),s=+(e.target.dataset.solo||0);if(m){let t=tracks.find(x=>x.id===m);if(t)t.muted=!t.muted;trackRender()}if(s){let t=tracks.find(x=>x.id===s);if(t)t.solo=!t.solo;trackRender()}});
+function multiMidiExport(){
+ const ppq=480,bpm=Math.max(40,Math.min(240,+$('bpm').value||90));
+ const vlq2=v=>{let b=[v&127];while((v=Math.floor(v/128))>0)b.unshift((v&127)|128);return b};
+ const tracksToWrite=tracks.filter(t=>t.notes.length);if(!tracksToWrite.length){alert('请先在多轨编辑器中添加音符。');return}
+ const chunks=[];let maxEnd=0;
+ tracksToWrite.forEach((t,idx)=>{let ev=[{tick:0,bytes:[0xff,0x03,...vlq2(t.name.length),...Array.from(new TextEncoder().encode(t.name))]}];t.notes.forEach(n=>{let st=Math.round(n.start*ppq),en=Math.max(st+1,Math.round((n.start+n.duration)*ppq));maxEnd=Math.max(maxEnd,en);if(t.instrument==='drums'){let key=Math.max(35,Math.min(81,n.pitch));ev.push({tick:st,bytes:[0x99,key,Math.max(1,Math.min(127,n.velocity??100))]},{tick:en,bytes:[0x89,key,0]})}else ev.push({tick:st,bytes:[0x90,Math.max(0,Math.min(127,n.pitch)),Math.max(1,Math.min(127,n.velocity??90))]},{tick:en,bytes:[0x80,Math.max(0,Math.min(127,n.pitch)),0]})});ev.sort((a,b)=>a.tick-b.tick);let data=[],last=0;ev.forEach(e=>{data.push(...vlq2(e.tick-last),...e.bytes);last=e.tick});data.push(...vlq2(Math.max(0,maxEnd-last)),0xff,0x2f,0);let nameBytes=Array.from(new TextEncoder().encode(t.name));chunks.push([77,84,114,107,(data.length>>>24)&255,(data.length>>>16)&255,(data.length>>>8)&255,data.length&255,...data])});
+ let tempo=Math.round(60000000/bpm),meta=[0,0xff,0x51,3,(tempo>>16)&255,(tempo>>8)&255,tempo&255,0,0xff,0x2f,0];let header=[77,84,104,100,0,0,0,6,0,1,(chunks.length+1)>>8,(chunks.length+1)&255,1,224];let tempoTrack=[77,84,114,107,0,0,0,meta.length,...meta];let all=[...header,...tempoTrack,...chunks.flat()];download('ChordStudio-Multitrack.mid',new Uint8Array(all),'audio/midi')
+}
+$('exportMidi').onclick=multiMidiExport;
+save=function(){localStorage.setItem('chordStudio',JSON.stringify({notes,progression,tracks,bpm:$('bpm').value,bars:$('bars').value,instrument:$('instrument').value,metronome:$('metronomeEnabled')?.checked}));alert('多轨工程已保存在本机。')};
+exportJson=function(){download('ChordStudio-project.json',JSON.stringify({notes,progression,tracks,bpm:$('bpm').value,bars:$('bars').value,instrument:$('instrument').value,metronome:$('metronomeEnabled')?.checked},null,2),'application/json')};
+const priorLoad=$('loadProject').onclick;$('loadProject').onclick=()=>{const x=JSON.parse(localStorage.getItem('chordStudio')||'null');if(x){notes=x.notes||[];progression=x.progression||[];if(x.tracks)tracks=x.tracks;$('bpm').value=x.bpm||90;$('bars').value=x.bars||8;$('instrument').value=x.instrument||'piano';if($('metronomeEnabled'))$('metronomeEnabled').checked=!!x.metronome;render();trackRender()}else alert('还没有保存的工程。')};
+// ===== v0.5 precision editing: snap, quantize, duplicate, velocity =====
+let copiedNote=null;
+function selectedNoteObject(){const t=tracks.find(x=>x.id===selectedTrack);return {track:t,note:t?.notes.find(n=>n.id===selectedNote)}}
+function refreshNoteTools(){const x=selectedNoteObject(),n=x.note;const label=$('selectedNoteLabel');if(label)label.textContent=n?`${x.track.name} · ${pitchName(n.pitch)} · ${n.duration} 拍`:'尚未选择音符';if(n&&$('noteVelocity'))$('noteVelocity').value=n.velocity??90;if($('velocityValue'))$('velocityValue').textContent=n?(n.velocity??90):'90'}
+function drawGlideCurve(){const mode=$('noteGlideCurve')?.value||'smooth',path=$('glideCurvePath');if(!path)return;let pts=[];for(let i=0;i<=40;i++){let x=i/40,y=x;if(mode==='easeIn')y=x*x;else if(mode==='easeOut')y=1-(1-x)*(1-x);else if(mode==='easeInOut'||mode==='smooth')y=x*x*(3-2*x);pts.push(`${8+x*284},${48-y*40}`)}path.setAttribute('d','M '+pts.join(' L '));$('glideAmountValue').textContent=($('noteGlideAmount')?.value||65)+'%'}
+function syncGlideControls(){const {note}=selectedNoteObject();if(!note)return;if($('noteGlideCurve'))$('noteGlideCurve').value=note.glideCurve||'smooth';if($('noteGlideAmount'))$('noteGlideAmount').value=Math.round((note.glideAmount??.65)*100);drawGlideCurve()}
+$('noteGlideCurve')?.addEventListener('change',e=>{const {note}=selectedNoteObject();if(note){note.glideCurve=e.target.value;drawGlideCurve()}});$('noteGlideAmount')?.addEventListener('input',e=>{const {note}=selectedNoteObject();if(note)note.glideAmount=+e.target.value/100;drawGlideCurve()});
+$('duplicateNoteBtn')?.addEventListener('click',()=>{const {track,note}=selectedNoteObject();if(!note||!track){alert('请先选择一个音符。');return}const cp={...note,id:nextNoteId++,start:note.start+note.duration};track.notes.push(cp);selectedNote=cp.id;trackRender();refreshNoteTools()});
+$('deleteNoteBtn')?.addEventListener('click',()=>{const {track}=selectedNoteObject();if(!track||selectedNote==null){alert('请先选择一个音符。');return}track.notes=track.notes.filter(n=>n.id!==selectedNote);selectedNote=null;trackRender();refreshNoteTools()});
+$('quantizeBtn')?.addEventListener('click',()=>{const step=+$('snapGrid').value||.25;tracks.forEach(t=>t.notes.forEach(n=>{n.start=Math.max(0,Math.round(n.start/step)*step);n.duration=Math.max(step,Math.round(n.duration/step)*step)}));trackRender();refreshNoteTools()});
+$('noteVelocity')?.addEventListener('input',e=>{const {note}=selectedNoteObject();if(note){note.velocity=+e.target.value;$('velocityValue').textContent=note.velocity;const el=document.querySelector(`.trackNote[data-note="${note.id}"]`);if(el)el.title=`音高 ${pitchName(note.pitch)} · 力度 ${note.velocity}`}});
+// Rebind selection display after a note is selected and apply grid snapping while dragging.
+const oldPointerDownV05=document.onpointerdown;
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.trackNote'))setTimeout(()=>{refreshNoteTools();syncGlideControls()},0)});
+const snapSelect=$('snapGrid');
+const originalPointerMoveV05=(e)=>{};
+// Wrap existing pointer move by snapping the note after the base drag handler has updated it.
+document.addEventListener('pointermove',e=>{if(!dragState)return;const t=tracks.find(x=>x.id===dragState.tid),n=t?.notes.find(x=>x.id===dragState.nid);if(!n)return;const step=+$('snapGrid').value;if(step>0&&!dragState.resizing)n.start=Math.max(0,Math.round(n.start/step)*step);if(step>0&&dragState.resizing)n.duration=Math.max(step,Math.round(n.duration/step)*step);refreshNoteTools()},true);
+$('trackList')?.addEventListener('click',e=>{const el=e.target.closest('.trackNote');if(el){selectedTrack=+el.dataset.track;selectedNote=+el.dataset.note;refreshNoteTools();syncGlideControls()}});
+// Ensure note selection and velocity are visible on first load.
+tracks.forEach(t=>t.notes.forEach(n=>{n.velocity??=90;n.glideCurve??='smooth';n.glideAmount??=.65}));trackRender();refreshNoteTools();syncGlideControls();
+tracks.forEach(t=>{t.volume??=.8;t.muted??=false;t.solo??=false});trackRender();
+
+
+// ===== v0.7 keyboard, zoom and selection tools =====
+let keyboardBaseOctave=3, timelineZoom=1;
+function drawKeyboard(){
+ const root=$('pianoKeys');if(!root)return;
+ const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+ let out='';
+ for(let p=(keyboardBaseOctave+1)*12;p<(keyboardBaseOctave+3)*12;p++){
+  const nm=names[p%12],oct=Math.floor(p/12)-1,black=nm.includes('#');
+  out+=`<button class="pianoKey ${black?'black':''} ${selectedNoteObject().note?.pitch===p?'active':''}" data-pitch="${p}" title="${nm}${oct}">${nm==='C'?nm+oct:(black?'':nm)}</button>`;
+ }
+ root.innerHTML=out;
+ $('keyboardRange').textContent=`C${keyboardBaseOctave} – B${keyboardBaseOctave+1}`;
+ const n=selectedNoteObject().note;
+ $('keyboardSelected').textContent=n?`当前音符：${pitchName(n.pitch)} · 点击琴键可改变音高`:'尚未选择音符';
+}
+$('pianoKeys')?.addEventListener('click',e=>{
+ const key=e.target.closest('[data-pitch]');if(!key)return;
+ const p=+key.dataset.pitch,{note}=selectedNoteObject();
+ if(note){note.pitch=p;trackRender();refreshNoteTools()}
+ const inst=selectedNoteObject().track?.instrument||$('instrument').value;
+ voice(p,audio().currentTime+.01,.22,inst);
+ drawKeyboard();
+});
+$('octaveDown')?.addEventListener('click',()=>{keyboardBaseOctave=Math.max(0,keyboardBaseOctave-1);drawKeyboard()});
+$('octaveUp')?.addEventListener('click',()=>{keyboardBaseOctave=Math.min(7,keyboardBaseOctave+1);drawKeyboard()});
+// Zoom changes timeline spacing and note widths while preserving musical beat positions.
+const zoomUI=document.createElement('div');zoomUI.className='trackTools timelineZoom';
+zoomUI.innerHTML='<label>时间轴缩放</label><input id="timelineZoom" type="range" min="0.5" max="2.5" step="0.1" value="1"><span id="timelineZoomValue">1.0×</span>';
+$('editTools')?.appendChild(zoomUI);
+$('timelineZoom')?.addEventListener('input',e=>{timelineZoom=+e.target.value;$('timelineZoomValue').textContent=timelineZoom.toFixed(1)+'×';trackRender()});
+// Wrap renderer to apply zoom using CSS transform-free proportional positioning.
+const renderTracksV06=trackRender;
+trackRender=function(){
+ renderTracksV06();
+ document.querySelectorAll('.trackGrid').forEach(grid=>{
+  grid.style.width=(Math.max(640,parseFloat(grid.style.width)||640)*timelineZoom)+'px';
+  grid.querySelectorAll('.trackNote').forEach(note=>{
+   const left=parseFloat(note.style.left)||0,w=parseFloat(note.style.width)||22;
+   note.style.left=(left*timelineZoom)+'px';note.style.width=(w*timelineZoom)+'px';
+  });
+ });
+ drawKeyboard();
+};
+// Update keyboard when selection changes or pitch is dragged.
+const oldRefreshNoteToolsV07=refreshNoteTools;
+refreshNoteTools=function(){oldRefreshNoteToolsV07();drawKeyboard()};
+const oldAddTrackNoteV07=addTrackNote;
+addTrackNote=function(id=selectedTrack){oldAddTrackNoteV07(id);drawKeyboard()};
+drawKeyboard();
+
+/* ===== v0.8: multi-select, batch editing, undo/redo, zoom-aware drag ===== */
+let selectedNotes = new Set();
+let historyStack = [], futureStack = [], lastHistoryStamp = 0;
+function projectSnapshot(){ return JSON.stringify({tracks,notes,progression,bpm:$('bpm').value,bars:$('bars').value,instrument:$('instrument').value}); }
+function pushHistory(force=false){
+ const now=Date.now(), snap=projectSnapshot();
+ if(!force && now-lastHistoryStamp<250)return;
+ if(historyStack[historyStack.length-1]!==snap){historyStack.push(snap);if(historyStack.length>80)historyStack.shift();futureStack=[];}
+ lastHistoryStamp=now; updateHistoryButtons();
+}
+function restoreSnapshot(s){
+ const x=JSON.parse(s); tracks=x.tracks||tracks; notes=x.notes||[]; progression=x.progression||[];
+ $('bpm').value=x.bpm||90;$('bars').value=x.bars||8;$('instrument').value=x.instrument||'piano';
+ selectedNotes.clear();selectedNote=null;selectedTrack=tracks[0]?.id??null;
+ trackRender();refreshNoteTools();drawKeyboard();updateHistoryButtons();
+}
+function undo(){if(historyStack.length<2)return;futureStack.push(historyStack.pop());restoreSnapshot(historyStack[historyStack.length-1]);}
+function redo(){if(!futureStack.length)return;const s=futureStack.pop();historyStack.push(s);restoreSnapshot(s);}
+function updateHistoryButtons(){const u=$('undoBtn'),r=$('redoBtn');if(u)u.disabled=historyStack.length<2;if(r)r.disabled=!futureStack.length;}
+function syncSelection(){
+ document.querySelectorAll('.trackNote').forEach(el=>el.classList.toggle('multiSelected',selectedNotes.has(+el.dataset.note)));
+ const count=$('multiCount');if(count)count.textContent=`已选 ${selectedNotes.size} 个音符`;
+}
+function selectOne(id,additive=false){
+ if(!additive)selectedNotes.clear();
+ if(additive && selectedNotes.has(id))selectedNotes.delete(id);else selectedNotes.add(id);
+ selectedNote=selectedNotes.size?[...selectedNotes].at(-1):null;
+ const n=selectedNoteObject().note;if(n)selectedTrack=tracks.find(t=>t.notes.some(x=>x.id===n.id))?.id??selectedTrack;
+ syncSelection();refreshNoteTools();drawKeyboard();
+}
+function selectedNoteRefs(){return tracks.flatMap(t=>t.notes.filter(n=>selectedNotes.has(n.id)).map(n=>({t,n})));}
+function batchDelete(){
+ const refs=selectedNoteRefs();if(!refs.length)return;
+ pushHistory(true);tracks.forEach(t=>t.notes=t.notes.filter(n=>!selectedNotes.has(n.id)));
+ selectedNotes.clear();selectedNote=null;trackRender();refreshNoteTools();
+}
+function batchDuplicate(){
+ const refs=selectedNoteRefs();if(!refs.length)return;
+ pushHistory(true);const ids=[];
+ refs.forEach(({t,n})=>{const cp={...n,id:nextNoteId++,start:n.start+n.duration};t.notes.push(cp);ids.push(cp.id)});
+ selectedNotes=new Set(ids);selectedNote=ids.at(-1);trackRender();syncSelection();refreshNoteTools();
+}
+function batchMove(dx,dp){
+ const refs=selectedNoteRefs();if(!refs.length)return;
+ pushHistory(true);refs.forEach(({n})=>{n.start=Math.max(0,n.start+dx);n.pitch=Math.max(24,Math.min(108,n.pitch+dp))});
+ trackRender();syncSelection();
+}
+const multiTools=document.createElement('div');multiTools.className='trackTools';
+multiTools.innerHTML='<span id="multiCount">已选 0 个音符</span><button class="btn small" id="multiDuplicate">复制所选</button><button class="btn small" id="multiDelete">删除所选</button><button class="btn small" id="undoBtn">↶ 撤销</button><button class="btn small" id="redoBtn">↷ 重做</button><button class="btn small" id="clearMulti">清除选择</button>';
+$('editTools')?.after(multiTools);
+$('multiDuplicate').onclick=batchDuplicate;$('multiDelete').onclick=batchDelete;
+$('undoBtn').onclick=undo;$('redoBtn').onclick=redo;
+$('clearMulti').onclick=()=>{selectedNotes.clear();selectedNote=null;syncSelection();refreshNoteTools()};
+const style=document.createElement('style');style.textContent='.trackNote.multiSelected{outline:3px solid #fff!important;outline-offset:2px;filter:brightness(1.18)}.trackTools button:disabled{opacity:.35;cursor:not-allowed}';document.head.append(style);
+// Shift-click toggles notes into a multi-selection; ordinary click selects only one.
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.trackNote');if(!el)return;
+ const id=+el.dataset.note;
+ if(e.shiftKey){selectOne(id,true);dragState=null;window.__csMultiDrag=null;e.preventDefault();e.stopImmediatePropagation();return;}
+ if(!selectedNotes.has(id))selectOne(id,false);
+ pushHistory(true);
+ const refs=selectedNoteRefs();
+ window.__csMultiDrag={x:e.clientX,y:e.clientY,items:refs.map(({n})=>({id:n.id,start:n.start,pitch:n.pitch})),zoom:timelineZoom||1};
+},true);
+// Existing single-note drag updates the primary note. Apply the same delta to other selected notes.
+document.addEventListener('pointermove',e=>{
+ const d=window.__csMultiDrag;if(!d||!dragState||selectedNotes.size<2)return;
+ const dx=(e.clientX-d.x)/(40*d.zoom),dp=Math.round((d.y-e.clientY)/22);
+ d.items.forEach(it=>{if(it.id===dragState.nid)return;const n=tracks.flatMap(t=>t.notes).find(n=>n.id===it.id);if(n){n.start=Math.max(0,Math.round((it.start+dx)*4)/4);n.pitch=Math.max(24,Math.min(108,it.pitch+dp));}});
+ syncSelection();
+});
+document.addEventListener('pointerup',()=>{window.__csMultiDrag=null;pushHistory(true);syncSelection()});
+// Zoom-aware pointer delta: adjust the active drag origin's horizontal scale.
+const priorZoomHandler=$('timelineZoom')?.oninput;
+$('timelineZoom')?.addEventListener('change',()=>{timelineZoom=+$('timelineZoom').value||1;});
+// Keyboard shortcuts for undo/redo, duplicate, and delete.
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea,select'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();batchDuplicate();}
+ else if((e.key==='Delete'||e.key==='Backspace')&&selectedNotes.size){e.preventDefault();batchDelete();}
+});
+const baseTrackRenderV08=trackRender;
+trackRender=function(){baseTrackRenderV08();syncSelection();};
+historyStack=[projectSnapshot()];updateHistoryButtons();syncSelection();
+
+
+/* ===== v0.9: offline WAV mixdown ===== */
+(function addWavExport(){
+ const target=$('exportMidi');
+ if(!target || $('exportWav')) return;
+ const btn=document.createElement('button');
+ btn.id='exportWav';btn.className='btn';btn.textContent='导出 WAV';
+ target.parentElement?.insertBefore(btn,target.nextSibling);
+ btn.addEventListener('click',async()=>{
+  const active=tracks.filter(t=>t.notes.length && !t.muted);
+  const solo=active.some(t=>t.solo);
+  const chosen=solo?active.filter(t=>t.solo):active;
+  if(!chosen.length){alert('没有可导出的音符轨道。');return;}
+  const bpm=Math.max(30,Math.min(300,+$('bpm').value||90));
+  const beat=60/bpm;
+  const endBeat=Math.max(1,...chosen.flatMap(t=>t.notes.map(n=>n.start+n.duration)));
+  const sampleRate=44100,tail=1.25;
+  const frameCount=Math.ceil((endBeat*beat+tail)*sampleRate);
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!Offline){alert('当前浏览器不支持离线音频渲染。');return;}
+  btn.disabled=true;btn.textContent='正在渲染…';
+  try{
+   const ctx=new Offline(2,frameCount,sampleRate);
+   const master=ctx.createGain();master.gain.value=.85;master.connect(ctx.destination);
+   const freq=p=>440*Math.pow(2,(p-69)/12);
+   chosen.forEach(track=>{
+    const bus=ctx.createGain();bus.gain.value=Math.max(0,Math.min(1,track.volume??.8));bus.connect(master);
+    track.notes.forEach(note=>{
+     const start=Math.max(0,note.start*beat),dur=Math.max(.04,note.duration*beat);
+     const velocity=Math.max(0,Math.min(127,note.velocity??90))/127;
+     const gain=ctx.createGain();gain.gain.setValueAtTime(.0001,start);
+     gain.gain.linearRampToValueAtTime(Math.max(.0001,velocity*.22),start+.012);
+     gain.gain.setValueAtTime(Math.max(.0001,velocity*.22),start+Math.max(.02,dur-.04));
+     gain.gain.exponentialRampToValueAtTime(.0001,start+dur+.08);gain.connect(bus);
+     if(track.instrument==='drums'){
+      const osc=ctx.createOscillator();osc.type='sine';
+      osc.frequency.setValueAtTime(note.pitch===36?100:note.pitch===38?180:note.pitch===42?700:240,start);
+      osc.frequency.exponentialRampToValueAtTime(45,start+.12);
+      osc.connect(gain);osc.start(start);osc.stop(Math.min(ctx.length/sampleRate,start+dur+.1));
+     }else{
+      const osc=ctx.createOscillator();
+      const type=track.instrument==='bass'?'sawtooth':track.instrument==='strings'?'sawtooth':track.instrument==='synth'?'square':'triangle';
+      osc.type=type;osc.frequency.setValueAtTime(freq(note.pitch),start);
+      if(note.glideTo!=null)osc.frequency.linearRampToValueAtTime(freq(note.glideTo),start+dur);
+      osc.connect(gain);osc.start(start);osc.stop(Math.min(ctx.length/sampleRate,start+dur+.1));
+      if(track.instrument==='strings'||track.instrument==='piano'){
+       const overtone=ctx.createOscillator(),og=ctx.createGain();overtone.type='sine';overtone.frequency.value=freq(note.pitch)*2;og.gain.value=.18; overtone.connect(og);og.connect(gain);overtone.start(start);overtone.stop(Math.min(ctx.length/sampleRate,start+dur+.1));
+      }
+     }
+    });
+   });
+   const rendered=await ctx.startRendering();
+   const samples=rendered.getChannelData(0),right=rendered.getChannelData(1);
+   const buffer=new ArrayBuffer(44+samples.length*4),view=new DataView(buffer);
+   const write=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));};
+   write(0,'RIFF');view.setUint32(4,36+samples.length*4,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,2,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*4,true);view.setUint16(32,4,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,samples.length*4,true);
+   let offset=44;for(let i=0;i<samples.length;i++){for(const v of [samples[i],right[i]]){const s=Math.max(-1,Math.min(1,v));view.setInt16(offset,s<0?s*32768:s*32767,true);offset+=2;}}
+   download('ChordStudio-Mixdown.wav',new Blob([buffer],{type:'audio/wav'}),'audio/wav');
+  }catch(err){console.error(err);alert('WAV 渲染失败：'+(err?.message||err));}
+  finally{btn.disabled=false;btn.textContent='导出 WAV';}
+ });
+})();
+
+
+/* ===== v1.0: per-track stereo mixer and project portability ===== */
+(function(){
+ const style=document.createElement('style');
+ style.textContent='.panControl{display:flex;align-items:center;gap:7px;font-size:12px;color:#c8bdc8}.panControl input{width:100px;accent-color:#ed9ab7}.panValue{min-width:34px;text-align:center;color:#f3a8c1}.mixPanel{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid #51404f;border-radius:12px;background:#17131b}.mixPanel label{display:flex;gap:8px;align-items:center;font-size:12px}.mixPanel input{accent-color:#ed9ab7}';
+ document.head.append(style);
+ const panel=document.createElement('div');panel.className='mixPanel';panel.innerHTML='<strong>立体声混音台</strong><label>总音量 <input id="masterVol" type="range" min="0" max="1.5" step=".01" value="1"></label><b id="masterVolText">100%</b><label><input id="normalizeWav" type="checkbox" checked> WAV 峰值归一化</label><span style="font-size:11px;color:#a99ba9">轨道声像：左 ↔ 右</span>';
+ $('trackList')?.before(panel);
+ const master=$('masterVol'),masterText=$('masterVolText');
+ master?.addEventListener('input',()=>masterText.textContent=Math.round(+master.value*100)+'%');
+ const oldRender=trackRender;
+ trackRender=function(){
+  oldRender();
+  document.querySelectorAll('.trackCard').forEach(card=>{
+   const head=card.querySelector('.trackHead');const id=+card.querySelector('[data-grid]')?.dataset.grid;
+   const t=tracks.find(x=>x.id===id);if(!t||card.querySelector('[data-pan]'))return;
+   const wrap=document.createElement('label');wrap.className='panControl';
+   const val=Math.round((t.pan||0)*100);
+   wrap.innerHTML='声像 <input data-pan="'+id+'" type="range" min="-1" max="1" step=".01" value="'+(t.pan||0)+'"><span class="panValue">'+(val===0?'中间':val<0?'L '+Math.abs(val):'R '+val)+'</span>';
+   head?.append(wrap);
+  });
+ };
+ $('trackList')?.addEventListener('input',e=>{
+  const el=e.target.closest('[data-pan]');if(!el)return;
+  const t=tracks.find(x=>x.id===+el.dataset.pan);if(!t)return;
+  t.pan=+el.value;const v=Math.round(t.pan*100);
+  el.nextElementSibling.textContent=v===0?'中间':v<0?'L '+Math.abs(v):'R '+v;
+ });
+ // Make the WAV mixdown stereo-aware and apply master gain / optional peak normalization.
+ const wav=$('exportWav');
+ if(wav){
+  const oldHandler=wav.onclick;
+  wav.onclick=async()=>{
+   const originalTracks=tracks.map(t=>({...t,volume:(t.volume??.8)*(+master?.value||0)}));
+   const original=tracks;tracks=originalTracks;
+   try{
+    if(!$('normalizeWav')?.checked){await oldHandler?.call(wav);return;}
+    // The renderer already creates a stereo PCM WAV. Intercept download to normalize PCM samples.
+    const oldDownload=download;
+    download=function(name,data,type){
+     if(type==='audio/wav'&&data instanceof Blob){
+      data.arrayBuffer().then(ab=>{
+       const view=new DataView(ab),end=ab.byteLength;
+       let peak=0;for(let o=44;o+1<end;o+=2)peak=Math.max(peak,Math.abs(view.getInt16(o,true)));
+       const gain=peak?Math.min(2,32760/peak):1;
+       for(let o=44;o+1<end;o+=2)view.setInt16(o,Math.max(-32768,Math.min(32767,Math.round(view.getInt16(o,true)*gain))),true);
+       oldDownload(name,new Blob([ab],{type}),type);
+      });
+     }else oldDownload(name,data,type);
+    };
+    await oldHandler?.call(wav);
+    download=oldDownload;
+   }finally{tracks=original;}
+  };
+ }
+ const oldSave=save;
+ save=function(){tracks.forEach(t=>{if(t.pan==null)t.pan=0});oldSave();};
+ const oldJson=exportJson;
+ exportJson=function(){tracks.forEach(t=>{if(t.pan==null)t.pan=0});oldJson();};
+ const previousLoad=$('loadProject').onclick;
+ $('loadProject').addEventListener('click',()=>setTimeout(()=>trackRender(),0));
+ trackRender();
+})();
+
+</script></body></html>
