@@ -1,28 +1,28 @@
-# Chord Studio（和弦工作室）
+# 和弦工作室（Chord Studio）
 
-Android 音乐编曲编辑器原型。项目目标是提供深色多轨编辑界面、和弦选择与自定义、音符时值编辑、BPM 控制，以及多乐器试听与导出能力。
+Android 编曲软件项目。当前仓库同时保存交互式网页预览和 Android 工程源码。
 
-## 当前仓库内容
+## Android 工程
 
-- [ChordStudio_Preview_v10.html](./ChordStudio_Preview_v10.html)：v10 网页预览文件。
-- Android 工程源码 ZIP：尚未上传；请见下方说明。
+工程目录：[`android/chord_studio`](android/chord_studio)
 
-## Android 工程当前状态
+- Android 原生 WebView 外壳，应用名「和弦工作室」
+- 离线编辑器资源位于 `app/src/main/assets/index.html`
+- minSdk 26（Android 8.0），compileSdk/targetSdk 35
+- JDK 17、Gradle 8.9、Android Gradle Plugin 8.7.3
+- 通过 GitHub Actions 自动构建 Debug APK；构建成功后上传 Actions Artifact，并附加到对应 GitHub Release。
 
-本项目 Android 外壳使用原生 Android WebView 加载本地编辑器页面。工程配置目前使用 Android Gradle Plugin 8.7.3、compileSdk 35、minSdk 26。当前源码包是工程原型，不是可直接安装的 APK。
+## 当前编辑器原型能力
 
-已知限制：
-- 尚未在此仓库中提供经过验证的 APK 构建产物。
-- 工程未附带 Gradle Wrapper；需要 Android Studio/本机 Gradle 环境。
-- 音色为合成试听音色，不等同于高质量采样乐器库。
-- 发布前仍需在真实 Android 设备上测试编辑、播放、导出和生命周期行为。
+- 和弦与音符编排、BPM 设置
+- 多轨编辑与混音控制
+- MIDI / JSON 项目导出
+- WAV 合成导出（44.1 kHz / 16-bit PCM）
 
-## 上传 Android 源码包
+## 当前限制
 
-待上传文件名：`ChordStudio_Android_Project_v10.zip`。
+- 当前音色是合成试听音色，不是高质量采样乐器库。
+- 尚需在真实 Android 设备上验证触控、音频播放、WAV 导出和长时间运行稳定性。
+- GitHub Actions 首次构建完成前，不应把 APK 视为已生成；请在仓库的 Actions 或 Releases 页面查看实际构建结果。
 
-在 GitHub 仓库首页选择 **Add file → Upload files**，选择该 ZIP，提交到 `main` 分支即可。上传后建议保留原文件名，便于校验与后续版本追踪。
-
-## 预览
-
-在线查看：[Chord Studio v10 HTML Preview](./ChordStudio_Preview_v10.html)
+网页预览：[ChordStudio_Preview_v10.html](ChordStudio_Preview_v10.html)
