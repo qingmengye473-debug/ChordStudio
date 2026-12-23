@@ -2,9 +2,24 @@ name: Android APK
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
-      - name: Workflow syntax check
-        run: echo "Android APK workflow is executing."
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify runner environment
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          java -version
