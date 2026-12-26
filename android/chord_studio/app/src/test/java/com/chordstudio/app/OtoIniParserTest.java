@@ -33,7 +33,7 @@ public class OtoIniParserTest {
 
     @Test public void warnsWhenTimingDoesNotFitSample() throws Exception {
         OtoIniParser.Entry e = OtoIniParser.parse(new StringReader(
-                "a.wav=a,90,50,-5,60,70\n")).entries.get(0);
+                "a.wav=a,98,50,-5,60,70\n")).entries.get(0);
         assertTrue(e.validate(100).contains("cutoff/end is not after offset"));
     }
 }
