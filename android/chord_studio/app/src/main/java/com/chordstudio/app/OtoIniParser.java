@@ -43,13 +43,21 @@ public final class OtoIniParser {
         public List<String> validate(double wavDurationMs) {
             List<String> warnings = new ArrayList<>();
             if (wav == null || wav.trim().isEmpty()) warnings.add("missing WAV filename");
+            if (alias == null || alias.trim().isEmpty()) warnings.add("missing phoneme alias");
+            if (!Double.isFinite(wavDurationMs) || wavDurationMs <= 0) {
+                warnings.add("invalid WAV duration");
+                return Collections.unmodifiableList(warnings);
+            }
             if (offset < 0) warnings.add("negative offset");
             if (consonant < 0) warnings.add("negative consonant/fixed region");
             if (preutterance < 0) warnings.add("negative preutterance");
             if (overlap < 0) warnings.add("negative overlap");
             double end = sampleEndMs(wavDurationMs);
             if (end <= offset) warnings.add("cutoff/end is not after offset");
+            if (end < 0) warnings.add("sample end is negative");
             if (end > wavDurationMs) warnings.add("sample end exceeds WAV duration");
+            if (offset + consonant > end)
+                warnings.add("fixed/consonant region extends beyond sample end");
             if (preutterance > consonant) warnings.add("preutterance exceeds fixed/consonant region");
             if (overlap > preutterance) warnings.add("overlap exceeds preutterance");
             return Collections.unmodifiableList(warnings);
