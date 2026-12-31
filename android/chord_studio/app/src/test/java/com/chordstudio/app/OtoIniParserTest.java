@@ -38,7 +38,7 @@ public class OtoIniParserTest {
     }
     @Test public void warnsOnInvalidDurationAndFixedRegionPastEnd() throws Exception {
         OtoIniParser.Entry e = OtoIniParser.parse(new StringReader(
-                "a.wav=a,0,90,-10,20,5\\n")).entries.get(0);
+                "a.wav=a,0,90,-10,20,5\n")).entries.get(0);
         assertTrue(e.validate(Double.NaN).contains("invalid WAV duration"));
         assertTrue(e.validate(100).contains(
                 "fixed/consonant region extends beyond sample end"));
@@ -46,7 +46,7 @@ public class OtoIniParserTest {
 
     @Test public void warnsOnMissingAlias() throws Exception {
         OtoIniParser.Entry e = OtoIniParser.parse(new StringReader(
-                "a.wav=,0,10,0,5,1\\n")).entries.get(0);
+                "a.wav=,0,10,0,5,1\n")).entries.get(0);
         assertTrue(e.validate(100).contains("missing phoneme alias"));
     }
 
